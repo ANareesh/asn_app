@@ -16,6 +16,11 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import OTPCode, PendingRegistration, Profile
 from .serializers import RegisterStartSerializer, RegisterVerifySerializer
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated, AllowAny
 
 OTP_EXPIRY_SECONDS = 60  # as per UI: "Valid up to 60 sec only"
 
@@ -160,3 +165,40 @@ class RegisterVerifyView(APIView):
             },
             status=200,
         )
+    
+class LogoutView(APIView):
+    """
+    Blacklist refresh token (SimpleJWT) and let client forget access token.
+    """
+    permission_classes = [AllowAny]  # allow even if access expired; we only need refresh value
+
+    def post(self, request):
+        refresh = request.data.get("refresh")
+        if not refresh:
+            return Response({"detail": "refresh token required"}, status=400)
+        try:
+            token = RefreshToken(refresh)
+            token.blacklist()
+        except TokenError:
+            # already blacklisted or invalid
+            pass
+        return Response({"detail": "logged out"}, status=200)
+
+
+
+
+class HomeSummaryView(APIView):
+    # permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        # Replace with real queries
+        user = request.user
+        data = {
+            "unread_notifications": getattr(user, "unread_notifications_count", 0),
+            "pending_orders": 0,          # e.g., Order.objects.filter(user=user, status="pending").count()
+            "subscriptions_count": 0,     # e.g., Subscription.objects.filter(user=user, is_active=True).count()
+        }
+        return Response(data, status=200)
+
+
+

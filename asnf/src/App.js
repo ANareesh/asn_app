@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
 import RegisterPage from "./pages/RegisterPage";
 import VerifyOtpPage from "./pages/VerifyOtpPage";
 import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/DashboardPage";
+
 
 function App() {
   return (
@@ -23,6 +25,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/about" element={<h1>About Page</h1>} />
           <Route path="*" element={<h1>404 - Page Not Found</h1>} />
+          <Route path="/home" element={<DashboardPage />} />
         </Routes>
       </div>
     </BrowserRouter>
